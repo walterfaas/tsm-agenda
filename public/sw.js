@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tsm-agenda-v2';
-const PRECACHE = ['/', '/manifest.webmanifest'];
+const CACHE_NAME = 'tsm-agenda-v3';
+const PRECACHE = ['/', '/site.webmanifest'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -29,8 +29,8 @@ self.addEventListener('push', (event) => {
     event.waitUntil(
         self.registration.showNotification(payload.title, {
             body: payload.body,
-            icon: '/icons/icon-192.png',
-            badge: '/icons/icon-192.png',
+            icon: '/web-app-manifest-192x192.png',
+            badge: '/web-app-manifest-192x192.png',
             data: { url: payload.url || '/' },
         })
     );

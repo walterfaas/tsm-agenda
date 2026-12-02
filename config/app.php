@@ -123,4 +123,12 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | HTTP cron token (geplande taken o.a. push)
+    |--------------------------------------------------------------------------
+    */
+
+    'cron_token' => env('CRON_TOKEN'),
+
 ];

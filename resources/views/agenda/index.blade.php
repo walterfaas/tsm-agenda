@@ -37,134 +37,132 @@
         <select id="lesson-group" class="form-select mb-3" aria-label="Lesgroep">
             <option value="">— Alle lessen —</option>
             @foreach ($lessonGroups as $group)
-                <option value="{{ $group->id }}">{{ $group->name }} ({{ $group->code }})</option>
+                <option value="{{ $group->id }}" data-name="{{ $group->name }}">{{ $group->name }}</option>
             @endforeach
         </select>
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="filter-mine">
-            <label class="form-check-label" for="filter-mine">Alleen mijn groep + algemeen</label>
+        <div class="form-check form-switch d-flex align-items-center gap-2">
+            <input class="form-check-input flex-shrink-0 mt-0" type="checkbox" id="filter-mine" role="switch">
+            <label class="form-check-label mb-0" for="filter-mine">Alleen mijn groep + algemeen</label>
         </div>
     </section>
 
     <section>
         <h3 class="h6 text-uppercase text-muted mb-2">Meldingen</h3>
         <p id="push-status" class="small text-muted mb-2">Controleren…</p>
-        <button type="button" id="push-enable" class="btn btn-primary w-100 mb-2" hidden>Meldingen inschakelen</button>
+        <button type="button" id="push-enable" class="btn tsm-btn-green w-100 mb-2" hidden>Meldingen inschakelen</button>
         <button type="button" id="push-disable" class="btn btn-outline-secondary w-100" hidden>Meldingen uitschakelen</button>
     </section>
+@endsection
 
-    <section class="mt-auto pt-2 border-top">
-        <h3 class="h6 text-uppercase text-muted mb-2">Meer</h3>
+@push('menu-footer')
+    <section class="mt-auto pt-2">
         <div class="d-grid gap-2">
             @auth
                 @if(auth()->user()->is_admin)
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-primary">Organisatie (admin)</a>
+                    <a href="{{ route('admin.dashboard') }}" class="btn tsm-btn-green">Organisatie (admin)</a>
                 @endif
             @else
                 <a href="{{ route('login') }}" class="btn btn-outline-secondary">Inloggen organisatie</a>
             @endauth
         </div>
     </section>
-@endsection
+@endpush
 
-@section('content')
-    @php
-        $prevDay = null;
-        $nextDay = null;
-        if ($selectedDay && $days->isNotEmpty()) {
-            $dayIndex = $days->search(fn ($day) => $day->id === $selectedDay->id);
-            if ($dayIndex !== false) {
-                $prevDay = $dayIndex > 0 ? $days[$dayIndex - 1] : null;
-                $nextDay = $dayIndex < $days->count() - 1 ? $days[$dayIndex + 1] : null;
+@push('styles')
+    <style>
+        .agenda-swipe-viewport {
+            --agenda-slide-gap: 0.75rem;
+            --agenda-shadow-inset: 4px;
+            margin-inline: calc(-1 * var(--agenda-shadow-inset));
+            padding-inline: var(--agenda-shadow-inset);
+            padding-bottom: 0.65rem;
+            overflow-x: hidden;
+            overflow-y: hidden;
+            touch-action: pan-y pinch-zoom;
+            transition: height 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-sizing: border-box;
+        }
+
+        .agenda-swipe-track {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--agenda-slide-gap);
+            will-change: transform;
+        }
+
+        .agenda-swipe-track.agenda-swipe-animating {
+            transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .agenda-day-panel {
+            flex: 0 0 100%;
+            align-self: flex-start;
+            width: 100%;
+            min-width: 0;
+            padding-inline: 1px;
+            padding-bottom: 2px;
+        }
+
+        .agenda-day-panel .slot-card {
+            overflow: visible;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .agenda-swipe-track.agenda-swipe-animating,
+            .agenda-swipe-viewport {
+                transition-duration: 0.01ms;
             }
         }
-        $isToday = $selectedDay?->date->isSameDay($serverNow) ?? false;
-    @endphp
+    </style>
+@endpush
 
-    @if ($selectedDay && $days->count() > 1)
-        <nav class="d-flex gap-2 mb-3" aria-label="Dag wisselen">
-            @if ($prevDay)
-                <a href="{{ route('agenda.index', ['day' => $prevDay->id]) }}"
-                   class="btn btn-outline-secondary btn-sm flex-grow-1 min-w-0 text-truncate">
-                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                    <span class="ms-1">{{ $prevDay->label }}</span>
-                </a>
-            @else
-                <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1 min-w-0 text-truncate" disabled>
-                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                    <span class="ms-1">Vorige dag</span>
-                </button>
-            @endif
-            @if ($nextDay)
-                <a href="{{ route('agenda.index', ['day' => $nextDay->id]) }}"
-                   class="btn btn-outline-secondary btn-sm flex-grow-1 min-w-0 text-truncate">
-                    <span class="me-1">{{ $nextDay->label }}</span>
-                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                </a>
-            @else
-                <button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1 min-w-0 text-truncate" disabled>
-                    <span class="me-1">Volgende dag</span>
-                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                </button>
-            @endif
-        </nav>
-    @endif
-
-    <div id="day-status"
-         class="alert alert-secondary py-2 mb-3 small @if(! $isToday) d-none @endif"
-         role="status"
-         @if(! $isToday) hidden @endif></div>
-
-    <div id="group-summary" class="d-none flex-wrap gap-2 mb-3">
-        <span class="badge text-bg-primary" id="group-summary-badge"></span>
+@section('content')
+    <div id="group-summary" class="d-none flex-wrap align-items-center gap-2 mb-3">
+        <span class="badge" id="group-summary-badge"></span>
+        <button type="button"
+                class="badge border-0 d-none d-inline-flex align-items-center gap-1"
+                id="group-summary-clear"
+                aria-label="Toon alle groepen">
+            <i class="bi bi-hand-index-thumb lesson-group-label-icon" aria-hidden="true"></i>
+            <span>Alle groepen</span>
+        </button>
         <span class="badge text-bg-light text-dark d-none" id="filter-summary-badge">Filter actief</span>
     </div>
 
-    @if (! $selectedDay)
+    @if ($days->isEmpty())
         <div class="alert alert-warning">Er is nog geen programma ingevoerd.</div>
     @else
-        <div id="schedule"
-             data-day-date="{{ $selectedDay->date->toDateString() }}"
-             data-is-today="{{ $isToday ? '1' : '0' }}"
-             data-timezone="{{ $settings->timezone }}">
-            @foreach ($selectedDay->timeSlots as $slot)
-                @php
-                    $start = \Illuminate\Support\Str::substr($slot->starts_at, 0, 5);
-                    $end = \Illuminate\Support\Str::substr($slot->ends_at, 0, 5);
-                @endphp
-                <section class="card mb-3 slot-card border-0 shadow-sm"
-                         data-start="{{ $start }}"
-                         data-end="{{ $end }}">
-                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                        <span class="fw-semibold">{{ $start }} – {{ $end }}</span>
-                        <span class="badge rounded-pill text-bg-warning slot-badge d-none">Nu</span>
-                    </div>
-                    <ul class="list-group list-group-flush">
-                        @forelse ($slot->lessons as $lesson)
-                            <li class="list-group-item lesson-item"
-                                data-group-id="{{ $lesson->lesson_group_id ?? '' }}">
-                                <div class="fw-semibold">{{ $lesson->title }}</div>
-                                <div class="small text-muted mt-1">
-                                    {{ $lesson->instructor?->name ?? '—' }}
-                                    · {{ $lesson->dance_style->label() }}
-                                    @if ($lesson->location)
-                                        · {{ $lesson->location->name }}
-                                    @endif
-                                </div>
-                                {{-- @if ($lesson->lessonGroup)
-                                    <span class="badge text-bg-primary mt-2">{{ $lesson->lessonGroup->code }}</span>
-                                @else
-                                    <span class="badge text-bg-secondary mt-2">Iedereen</span>
-                                @endif --}}
-                            </li>
-                        @empty
-                            <li class="list-group-item text-muted">Geen lessen in dit blok.</li>
-                        @endforelse
-                    </ul>
-                </section>
-            @endforeach
+        @if ($days->count() > 1)
+            <nav id="day-nav" class="d-flex gap-2 mb-3" aria-label="Dag wisselen">
+                <button type="button" id="day-nav-prev" class="btn btn-sm flex-grow-1 min-w-0 text-truncate">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span class="ms-1" id="day-nav-prev-label">Vorige dag</span>
+                </button>
+                <button type="button" id="day-nav-next" class="btn btn-sm flex-grow-1 min-w-0 text-truncate">
+                    <span class="me-1" id="day-nav-next-label">Volgende dag</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
+            </nav>
+        @endif
+
+        <div id="agenda-swipe-viewport"
+             class="agenda-swipe-viewport"
+             data-swipe-enabled="{{ $days->count() > 1 ? '1' : '0' }}"
+             data-initial-index="{{ $selectedDayIndex }}">
+            <div id="agenda-swipe-track" class="agenda-swipe-track">
+                @foreach ($days as $dayIndex => $day)
+                    @include('agenda.partials.day-panel', [
+                        'day' => $day,
+                        'dayIndex' => $dayIndex,
+                        'settings' => $settings,
+                        'serverNow' => $serverNow,
+                    ])
+                @endforeach
+            </div>
         </div>
     @endif
+
+    <script type="application/json" id="agenda-days-meta">@json($daysMeta)</script>
 @endsection
 
 @push('scripts')
@@ -176,10 +174,19 @@
     const groupSelect = document.getElementById('lesson-group');
     const filterMine = document.getElementById('filter-mine');
     const clockEl = document.getElementById('live-clock');
-    const dayStatus = document.getElementById('day-status');
-    const schedule = document.getElementById('schedule');
+    const headerContextEl = document.getElementById('header-context');
     const groupSummary = document.getElementById('group-summary');
+    const viewport = document.getElementById('agenda-swipe-viewport');
+    const track = document.getElementById('agenda-swipe-track');
+    const dayNavPrev = document.getElementById('day-nav-prev');
+    const dayNavNext = document.getElementById('day-nav-next');
+    const dayNavPrevLabel = document.getElementById('day-nav-prev-label');
+    const dayNavNextLabel = document.getElementById('day-nav-next-label');
+    const daysMetaEl = document.getElementById('agenda-days-meta');
+    const daysMeta = daysMetaEl ? JSON.parse(daysMetaEl.textContent) : [];
+    let currentDayIndex = viewport ? Number(viewport.dataset.initialIndex || 0) : 0;
     const groupSummaryBadge = document.getElementById('group-summary-badge');
+    const groupSummaryClear = document.getElementById('group-summary-clear');
     const filterSummaryBadge = document.getElementById('filter-summary-badge');
     const menuOffcanvas = document.getElementById('tsm-menu');
 
@@ -221,16 +228,21 @@
     function updateGroupSummary() {
         const groupId = groupSelect?.value || '';
         const onlyMine = filterMine?.checked;
-        const label = groupSelect?.selectedOptions?.[0]?.text?.trim() || '';
+        const selectedGroup = groupSelect?.selectedOptions?.[0];
+        const groupName = selectedGroup?.dataset?.name
+            || selectedGroup?.text?.replace(/\s*\([^)]*\)\s*$/, '').trim()
+            || '';
 
         if (groupId) {
             groupSummary?.classList.remove('d-none');
             groupSummary?.classList.add('d-flex');
-            if (groupSummaryBadge) groupSummaryBadge.textContent = 'Jouw groep: ' + label;
+            if (groupSummaryBadge) groupSummaryBadge.textContent = 'Jouw groep: ' + groupName;
+            groupSummaryClear?.classList.remove('d-none');
         } else {
             groupSummary?.classList.add('d-none');
             groupSummary?.classList.remove('d-flex');
             if (groupSummaryBadge) groupSummaryBadge.textContent = '';
+            groupSummaryClear?.classList.add('d-none');
         }
 
         if (filterSummaryBadge) {
@@ -251,10 +263,97 @@
             el.classList.toggle('lesson-mine', groupId && lessonGroup === groupId);
         });
         updateGroupSummary();
+        updateLessonGroupLabels();
+        requestAnimationFrame(() => {
+            syncAgendaViewportHeight();
+            observeActivePanelHeight();
+        });
+    }
+
+    function updateLessonGroupLabels() {
+        const show = !(groupSelect?.value || '');
+        document.querySelectorAll('.lesson-group-label').forEach((el) => {
+            el.classList.toggle('d-none', !show);
+        });
+    }
+
+    function getActivePanel() {
+        return document.querySelector(`.agenda-day-panel[data-day-index="${currentDayIndex}"]`);
+    }
+
+    let activePanelHeightObserver = null;
+
+    function syncAgendaViewportHeight() {
+        if (!viewport) {
+            return;
+        }
+        const panel = getActivePanel();
+        if (!panel) {
+            viewport.style.height = '';
+            if (track) {
+                track.style.height = '';
+            }
+
+            return;
+        }
+        const height = Math.ceil(panel.getBoundingClientRect().height);
+        viewport.style.height = `${height}px`;
+        if (track) {
+            track.style.height = `${height}px`;
+        }
+    }
+
+    function observeActivePanelHeight() {
+        activePanelHeightObserver?.disconnect();
+        const panel = getActivePanel();
+        if (!panel) {
+            return;
+        }
+        activePanelHeightObserver = new ResizeObserver(() => {
+            syncAgendaViewportHeight();
+        });
+        activePanelHeightObserver.observe(panel);
+    }
+
+    function updateDayChrome() {
+        const current = daysMeta[currentDayIndex];
+        if (!current) {
+            return;
+        }
+
+        if (headerContextEl) {
+            headerContextEl.textContent = current.header;
+        }
+        if (daySelect) {
+            daySelect.value = String(current.id);
+        }
+
+        const prev = daysMeta[currentDayIndex - 1];
+        const next = daysMeta[currentDayIndex + 1];
+
+        if (dayNavPrev) {
+            dayNavPrev.disabled = !prev;
+            if (dayNavPrevLabel) {
+                dayNavPrevLabel.textContent = prev ? prev.label : 'Vorige dag';
+            }
+        }
+        if (dayNavNext) {
+            dayNavNext.disabled = !next;
+            if (dayNavNextLabel) {
+                dayNavNextLabel.textContent = next ? next.label : 'Volgende dag';
+            }
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('day', String(current.id));
+        history.replaceState({ dayIndex: currentDayIndex }, '', url);
     }
 
     daySelect?.addEventListener('change', () => {
-        document.getElementById('day-form')?.submit();
+        const index = daysMeta.findIndex((day) => String(day.id) === String(daySelect.value));
+        if (index >= 0) {
+            goToDayIndex(index, { animate: false });
+        }
     });
 
     const savedGroup = localStorage.getItem('tsm_lesson_group_id');
@@ -262,10 +361,30 @@
     if (savedGroup && groupSelect) groupSelect.value = savedGroup;
     if (filterMine) filterMine.checked = savedFilter;
 
-    groupSelect?.addEventListener('change', () => {
+    function setLessonGroup(groupId) {
+        if (!groupSelect) {
+            return;
+        }
+        groupSelect.value = groupId ? String(groupId) : '';
         localStorage.setItem('tsm_lesson_group_id', groupSelect.value);
         syncGroupToServer(groupSelect.value);
         applyGroupFilter();
+    }
+
+    groupSelect?.addEventListener('change', () => {
+        setLessonGroup(groupSelect.value);
+    });
+
+    groupSummaryClear?.addEventListener('click', () => {
+        setLessonGroup('');
+    });
+
+    document.addEventListener('click', (event) => {
+        const pick = event.target.closest('.lesson-group-label[data-pick-group-id]');
+        if (!pick || pick.classList.contains('d-none')) {
+            return;
+        }
+        setLessonGroup(pick.dataset.pickGroupId || '');
     });
 
     filterMine?.addEventListener('change', () => {
@@ -296,37 +415,55 @@
         const formatted = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         if (clockEl) clockEl.textContent = formatted;
 
-        if (!schedule || schedule.dataset.isToday !== '1') {
-            if (dayStatus) {
-                dayStatus.textContent = '';
-                dayStatus.classList.add('d-none');
-                dayStatus.setAttribute('hidden', 'hidden');
+        document.querySelectorAll('.agenda-day-panel').forEach((panel) => {
+            const panelStatus = panel.querySelector('.day-status');
+            const isActive = Number(panel.dataset.dayIndex) === currentDayIndex;
+            const isToday = panel.dataset.isToday === '1';
+
+            if (!isToday) {
+                panelStatus?.classList.add('d-none');
+                panelStatus?.setAttribute('hidden', 'hidden');
+                panelStatus && (panelStatus.textContent = '');
             }
-            document.querySelectorAll('.slot-card').forEach((card) => {
-                card.classList.remove('slot-now', 'slot-past');
-                card.querySelector('.slot-badge')?.classList.add('d-none');
+
+            panel.querySelectorAll('.slot-card').forEach((card) => {
+                if (!isActive || !isToday) {
+                    card.classList.remove('slot-now', 'slot-past');
+                    card.querySelector('.slot-badge')?.classList.add('d-none');
+
+                    return;
+                }
+
+                const minutes = now.getHours() * 60 + now.getMinutes();
+                const start = parseTimeToMinutes(card.dataset.start);
+                const end = parseTimeToMinutes(card.dataset.end);
+                const isNow = minutes >= start && minutes < end;
+                const isPast = minutes >= end;
+                card.classList.toggle('slot-now', isNow);
+                card.classList.toggle('slot-past', isPast);
+                card.querySelector('.slot-badge')?.classList.toggle('d-none', !isNow);
             });
+        });
+
+        const panel = getActivePanel();
+        const dayStatus = panel?.querySelector('.day-status');
+        if (!panel || panel.dataset.isToday !== '1' || !dayStatus) {
             return;
         }
 
-        if (dayStatus) {
-            dayStatus.classList.remove('d-none');
-            dayStatus.removeAttribute('hidden');
-        }
+        dayStatus.classList.remove('d-none');
+        dayStatus.removeAttribute('hidden');
 
         const minutes = now.getHours() * 60 + now.getMinutes();
         let current = false;
-        const firstStart = document.querySelector('.slot-card')?.dataset.start || '23:59';
+        const firstStart = panel.querySelector('.slot-card')?.dataset.start || '23:59';
 
-        document.querySelectorAll('.slot-card').forEach((card) => {
+        panel.querySelectorAll('.slot-card').forEach((card) => {
             const start = parseTimeToMinutes(card.dataset.start);
             const end = parseTimeToMinutes(card.dataset.end);
-            const isNow = minutes >= start && minutes < end;
-            const isPast = minutes >= end;
-            card.classList.toggle('slot-now', isNow);
-            card.classList.toggle('slot-past', isPast);
-            card.querySelector('.slot-badge')?.classList.toggle('d-none', !isNow);
-            if (isNow) current = true;
+            if (minutes >= start && minutes < end) {
+                current = true;
+            }
         });
 
         if (current) {
@@ -388,7 +525,7 @@
                 enableBtn.hidden = true;
                 disableBtn.hidden = true;
             } else {
-                statusEl.textContent = 'Ontvang o.a. een goedemorgen en belangrijke updates.';
+                statusEl.textContent = 'Ontvang belangrijke updates.';
                 enableBtn.hidden = false;
                 disableBtn.hidden = true;
             }
@@ -452,6 +589,172 @@
     }
 
     initPush();
+
+    function getSlideStep() {
+        const panel = track?.querySelector('.agenda-day-panel');
+        const styles = track ? getComputedStyle(track) : null;
+        const gap = styles
+            ? parseFloat(styles.columnGap) || parseFloat(styles.gap) || 0
+            : 0;
+
+        return (panel?.offsetWidth || viewport?.clientWidth || 0) + gap;
+    }
+
+    function trackOffsetForIndex(index) {
+        return -(index * getSlideStep());
+    }
+
+    function setTrackPosition(pixels, animate) {
+        if (!track) {
+            return;
+        }
+        track.classList.toggle('agenda-swipe-animating', Boolean(animate));
+        track.style.transform = `translate3d(${pixels}px, 0, 0)`;
+        if (!animate) {
+            track.classList.remove('agenda-swipe-animating');
+        }
+    }
+
+    function goToDayIndex(index, options = {}) {
+        if (!viewport || !track || index < 0 || index >= daysMeta.length) {
+            return;
+        }
+
+        const animate = options.animate !== false;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        currentDayIndex = index;
+        setTrackPosition(trackOffsetForIndex(index), animate && !reduceMotion);
+        updateDayChrome();
+        applyGroupFilter();
+        tickSchedule();
+        requestAnimationFrame(() => {
+            syncAgendaViewportHeight();
+            observeActivePanelHeight();
+        });
+    }
+
+    function initDaySwipe() {
+        if (!viewport || !track || viewport.dataset.swipeEnabled !== '1') {
+            setTrackPosition(trackOffsetForIndex(currentDayIndex), false);
+            updateDayChrome();
+            requestAnimationFrame(() => {
+                syncAgendaViewportHeight();
+                observeActivePanelHeight();
+            });
+
+            return;
+        }
+
+        const threshold = 72;
+        const edgeResistance = 0.28;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+        let axis = null;
+        let dragDelta = 0;
+
+        setTrackPosition(trackOffsetForIndex(currentDayIndex), false);
+        updateDayChrome();
+        requestAnimationFrame(() => {
+            syncAgendaViewportHeight();
+            observeActivePanelHeight();
+        });
+
+        dayNavPrev?.addEventListener('click', () => goToDayIndex(currentDayIndex - 1));
+        dayNavNext?.addEventListener('click', () => goToDayIndex(currentDayIndex + 1));
+
+        window.addEventListener('resize', () => {
+            setTrackPosition(trackOffsetForIndex(currentDayIndex), false);
+            syncAgendaViewportHeight();
+            observeActivePanelHeight();
+        });
+
+        function withResistance(dx) {
+            if (dx > 0 && currentDayIndex === 0) {
+                return dx * edgeResistance;
+            }
+            if (dx < 0 && currentDayIndex >= daysMeta.length - 1) {
+                return dx * edgeResistance;
+            }
+
+            return dx;
+        }
+
+        viewport.addEventListener('touchstart', (event) => {
+            if (event.touches.length !== 1) {
+                return;
+            }
+            dragging = true;
+            axis = null;
+            startX = event.touches[0].clientX;
+            startY = event.touches[0].clientY;
+            dragDelta = 0;
+            track.classList.remove('agenda-swipe-animating');
+        }, { passive: true });
+
+        viewport.addEventListener('touchmove', (event) => {
+            if (!dragging) {
+                return;
+            }
+            const touch = event.touches[0];
+            const dx = touch.clientX - startX;
+            const dy = touch.clientY - startY;
+
+            if (axis === null) {
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+                    return;
+                }
+                axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+                if (axis === 'y') {
+                    dragging = false;
+
+                    return;
+                }
+            }
+            if (axis !== 'x') {
+                return;
+            }
+
+            event.preventDefault();
+            dragDelta = withResistance(dx);
+            setTrackPosition(trackOffsetForIndex(currentDayIndex) + dragDelta, false);
+        }, { passive: false });
+
+        function finishSwipe() {
+            if (!dragging && axis !== 'x') {
+                return;
+            }
+            dragging = false;
+
+            if (axis !== 'x') {
+                axis = null;
+
+                return;
+            }
+            axis = null;
+
+            if (dragDelta <= -threshold && currentDayIndex < daysMeta.length - 1) {
+                goToDayIndex(currentDayIndex + 1, { animate: !reduceMotion });
+            } else if (dragDelta >= threshold && currentDayIndex > 0) {
+                goToDayIndex(currentDayIndex - 1, { animate: !reduceMotion });
+            } else {
+                setTrackPosition(trackOffsetForIndex(currentDayIndex), !reduceMotion);
+            }
+            dragDelta = 0;
+        }
+
+        viewport.addEventListener('touchend', finishSwipe, { passive: true });
+        viewport.addEventListener('touchcancel', () => {
+            dragging = false;
+            axis = null;
+            setTrackPosition(trackOffsetForIndex(currentDayIndex), !reduceMotion);
+            dragDelta = 0;
+        }, { passive: true });
+    }
+
+    initDaySwipe();
 })();
 </script>
 @endpush

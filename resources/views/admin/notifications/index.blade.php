@@ -47,7 +47,10 @@
                             </td>
                             <td class="small">
                                 @if ($campaign->status === \App\Enums\CampaignStatus::Sent)
-                                    {{ $campaign->sent_count }} ok@if($campaign->failed_count), {{ $campaign->failed_count }} fout @endif
+                                    {{ $campaign->sent_count }} ok
+                                    @if ($campaign->failed_count)
+                                        , {{ $campaign->failed_count }} fout
+                                    @endif
                                 @else
                                     —
                                 @endif

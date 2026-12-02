@@ -39,13 +39,21 @@ Met **Laravel Herd** is `php artisan serve` niet nodig (bijv. `https://tsm-app.t
 
 3. `php artisan migrate --force` en eventueel `php artisan db:seed --force`.
 4. `php artisan storage:link`
-5. **CRON** (elke minuut):
+5. **CRON** (elke minuut) — kies één optie:
+
+   **SSH / shell (aanbevolen):**
 
    ```cron
    * * * * * cd /pad/naar/app && php artisan schedule:run >> /dev/null 2>&1
    ```
 
-   (Nodig vanaf fase 3 voor geplande push-notificaties.)
+   **Alleen HTTP (shared hosting):** zet `CRON_TOKEN` in `.env` en roep elke minuut aan:
+
+   ```text
+   https://jouw-domein.nl/cron/schedule?token=JOUW_CRON_TOKEN
+   ```
+
+   Dat voert `schedule:run` uit (o.a. `notifications:send-due` voor geplande push).
 
 6. HTTPS inschakelen (vereist voor PWA en push).
 

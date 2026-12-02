@@ -10,8 +10,11 @@ use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\NotificationCampaignController;
 use App\Http\Controllers\Admin\TimeSlotController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\CronScheduleController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/cron/schedule', CronScheduleController::class)->name('cron.schedule');
 
 Route::middleware('app.active')->group(function () {
     Route::get('/', [AgendaController::class, 'index'])->name('agenda.index');
