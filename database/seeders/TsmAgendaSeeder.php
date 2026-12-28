@@ -33,9 +33,23 @@ class TsmAgendaSeeder extends Seeder
             'sort_order' => 2,
         ]);
 
-        $jamieKim = Instructor::query()->create(['name' => 'Jamie & Kim', 'sort_order' => 1]);
-        $noahEva = Instructor::query()->create(['name' => 'Noah & Eva', 'sort_order' => 2]);
-        $tsmTeam = Instructor::query()->create(['name' => 'TSM team', 'sort_order' => 3]);
+        $jamieKim = Instructor::query()->create([
+            'name' => 'Jamie & Kim',
+            'profile_one_name' => 'Jamie',
+            'profile_two_name' => 'Kim',
+            'sort_order' => 1,
+        ]);
+        $noahEva = Instructor::query()->create([
+            'name' => 'Noah & Eva',
+            'profile_one_name' => 'Noah',
+            'profile_two_name' => 'Eva',
+            'sort_order' => 2,
+        ]);
+        $tsmTeam = Instructor::query()->create([
+            'name' => 'TSM team',
+            'profile_one_name' => 'TSM team',
+            'sort_order' => 3,
+        ]);
 
         $zaal1 = Location::query()->create(['name' => 'Zaal 1', 'sort_order' => 1]);
         $zaal2 = Location::query()->create(['name' => 'Zaal 2', 'sort_order' => 2]);

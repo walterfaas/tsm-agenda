@@ -32,7 +32,10 @@
                     </div>
                     <div class="flex-grow-1 min-w-0 d-flex align-items-center gap-2">
                         <span class="badge text-bg-primary rounded-pill">{{ $index + 1 }}</span>
-                        <span class="fw-semibold">{{ $instructor->name }}</span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            @include('partials.instructor-avatars', ['instructor' => $instructor, 'size' => 40])
+                            <span class="fw-semibold">{{ $instructor->name }}</span>
+                        </div>
                     </div>
                 </div>
                 <div class="d-flex gap-2 mt-3 pt-2 border-top">
@@ -49,3 +52,11 @@
         <div class="alert alert-light border">Nog geen docenten.</div>
     @endforelse
 @endsection
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+            bootstrap.Tooltip.getOrCreateInstance(el, { trigger: 'hover focus click' });
+        });
+    </script>
+@endpush

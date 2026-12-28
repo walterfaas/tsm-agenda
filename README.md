@@ -54,6 +54,8 @@ Server draait **cron** elke minuut: `php artisan schedule:run` (geplande push + 
 | Commando | Doel |
 |----------|------|
 | `php artisan tsm:create-admin --email=... --name=...` | Eerste admin (optioneel `--password`) |
+| `php artisan tsm:reset-admin-password --email=...` | Wachtwoord resetten (optioneel `--password`, `--make-admin`) |
+| SFTP → `storage/app/tsm-triggers/*.json` | Zelfde zonder shell (zie [deploy/triggers/README.md](deploy/triggers/README.md)) |
 | `php artisan tsm:vapid` | VAPID-sleutels voor Web Push |
 | `php artisan tsm:prune-old-data` | Oude sessies en campagnes opruimen |
 

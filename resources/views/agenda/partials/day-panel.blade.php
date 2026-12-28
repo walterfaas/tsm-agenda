@@ -29,12 +29,15 @@
                         <li class="list-group-item lesson-item"
                             data-group-id="{{ $lesson->lesson_group_id ?? '' }}">
                             <div class="fw-semibold">{{ $lesson->title }}</div>
-                            <div class="small text-muted mt-1">
-                                {{ $lesson->instructor?->name ?? '—' }}
-                                · {{ $lesson->dance_style->label() }}
-                                @if ($lesson->location)
-                                    · {{ $lesson->location->name }}
-                                @endif
+                            <div class="small text-muted mt-1 d-flex align-items-center gap-2 flex-wrap lesson-instructor-meta">
+                                @include('partials.instructor-avatars', ['instructor' => $lesson->instructor])
+                                <span>
+                                    {{ $lesson->instructor?->name ?? '—' }}
+                                    · {{ $lesson->dance_style->label() }}
+                                    @if ($lesson->location)
+                                        · {{ $lesson->location->name }}
+                                    @endif
+                                </span>
                             </div>
                             <button type="button"
                                     class="badge rounded-pill lesson-group-label mt-2 border-0 d-inline-flex align-items-center gap-1"

@@ -6,7 +6,7 @@
     <h1 class="h3 mb-4">Docent bewerken</h1>
     <div class="card border-0 shadow-sm">
         <div class="card-body">
-            <form method="POST" action="{{ route('admin.instructors.update', $instructor) }}">
+            <form method="POST" action="{{ route('admin.instructors.update', $instructor) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('admin.instructors._form', ['instructor' => $instructor, 'nextSortOrder' => $nextSortOrder])

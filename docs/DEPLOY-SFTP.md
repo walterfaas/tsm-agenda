@@ -71,6 +71,14 @@ php artisan tsm:create-admin --email=... --name="..."
 
 Zonder `--password` wordt een eenmalig wachtwoord getoond.
 
+Bestaand account, nieuw wachtwoord (geen e-mail nodig):
+
+```bash
+php artisan tsm:reset-admin-password --email=...
+```
+
+Optioneel: `--password=...` of `--make-admin` als het account geen admin-rechten heeft.
+
 ## Cron op server
 
 Elke minuut: `php artisan schedule:run` (geplande push + dagelijkse opschoning).

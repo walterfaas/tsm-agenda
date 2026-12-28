@@ -97,6 +97,7 @@
         @yield('content')
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @stack('scripts')
     <script>
         document.querySelectorAll('#admin-menu a').forEach((link) => {
             link.addEventListener('click', () => {

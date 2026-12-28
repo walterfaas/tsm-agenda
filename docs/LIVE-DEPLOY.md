@@ -108,6 +108,8 @@ Bij fouten: log volledig bewaren; niet opnieuw blind `.deploy` zetten tot oorzaa
 ## Handig voor serverbeheer (wij hebben geen shell)
 
 - Admin aanmaken: `php artisan tsm:create-admin --email=... --name="..."`
+- Wachtwoord vergeten (geen werkende mail): `php artisan tsm:reset-admin-password --email=...` (optioneel `--password=...`, `--make-admin`)
+- **Zonder SSH:** JSON-trigger via SFTP — zie [deploy/triggers/README.md](../deploy/triggers/README.md)
 - VAPID: `php artisan tsm:vapid` → in `.env`
 - `APP_KEY`: `php artisan key:generate` (eenmalig)
 

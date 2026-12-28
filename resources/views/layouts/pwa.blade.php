@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#deb346">
+    <meta name="theme-color" content="#000000" media="(display-mode: standalone)">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('partials.favicon')
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
@@ -22,15 +23,23 @@
             --tsm-purple-light: #7b3fb8;
         }
 
+        html {
+            background-color: var(--tsm-gold);
+        }
+
         body.tsm-body {
             background-color: var(--tsm-gold);
-            padding-bottom: env(safe-area-inset-bottom);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            min-height: 100%;
+            min-height: 100dvh;
         }
 
         .tsm-app-bar {
             background: #000;
             color: #fff;
-            padding-top: env(safe-area-inset-top);
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
         }
 
         .tsm-header-logo {
@@ -62,6 +71,11 @@
         .tsm-offcanvas {
             --bs-offcanvas-width: min(20rem, 88vw);
             --bs-offcanvas-bg: var(--tsm-gold);
+            top: env(safe-area-inset-top, 0px) !important;
+            right: env(safe-area-inset-right, 0px) !important;
+            bottom: env(safe-area-inset-bottom, 0px) !important;
+            height: auto !important;
+            max-height: none;
         }
 
         .tsm-offcanvas .offcanvas-header {
@@ -69,6 +83,7 @@
             color: #fff;
             border-bottom: none;
             gap: 0.5rem;
+            padding-top: 0.75rem;
         }
 
         .tsm-offcanvas .offcanvas-title {
@@ -162,6 +177,19 @@
         }
 
         .lesson-item { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+
+        .instructor-avatars .instructor-avatar {
+            border: 2px solid rgba(42, 98, 103, 0.35);
+            box-sizing: border-box;
+        }
+
+        .instructor-avatars .instructor-avatar + .instructor-avatar {
+            margin-left: -0.4rem;
+        }
+
+        .slot-card .list-group-item.lesson-mine .instructor-avatars .instructor-avatar {
+            border-color: rgba(255, 255, 255, 0.9);
+        }
 
         .tabular-nums { font-variant-numeric: tabular-nums; }
 

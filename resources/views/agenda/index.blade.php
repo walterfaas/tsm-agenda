@@ -190,6 +190,19 @@
     const filterSummaryBadge = document.getElementById('filter-summary-badge');
     const menuOffcanvas = document.getElementById('tsm-menu');
 
+    function initInstructorTooltips(root) {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) {
+            return;
+        }
+        (root || document).querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+            bootstrap.Tooltip.getOrCreateInstance(el, {
+                trigger: 'hover focus click',
+            });
+        });
+    }
+
+    initInstructorTooltips();
+
     function deviceId() {
         let id = localStorage.getItem('tsm_device_uuid');
         if (!id) {
