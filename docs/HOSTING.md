@@ -20,7 +20,9 @@ Terugmelding checklist: [TERUGMELDEN.md](TERUGMELDEN.md).
 
 ## Vereiste PHP-extensies
 
-Minimaal: `ctype`, `curl`, `dom`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite`, `tokenizer`, `xml`, `bcmath`, `intl`, `opcache`.
+Minimaal: `ctype`, `curl`, `dom`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite`, `tokenizer`, `xml`, `bcmath`, `intl`, `opcache`, **`gd`** (docent-profielfoto’s; anders HTTP 500 bij upload).
+
+Alternatief: `imagick` + `IMAGE_DRIVER=imagick` in `.env` (standaard is `gd`).
 
 Verifieer met `composer check-platform-reqs --no-dev` op de buildmachine.
 

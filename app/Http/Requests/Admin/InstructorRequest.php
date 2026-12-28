@@ -32,6 +32,15 @@ class InstructorRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
+            $hasUpload = $this->hasFile('profile_one_image') || $this->hasFile('profile_two_image');
+
+            if ($hasUpload && ! extension_loaded('gd') && ! extension_loaded('imagick')) {
+                $message = 'De server mist de PHP-extensie GD (of Imagick). Profielfoto’s kunnen hier nog niet worden verwerkt — vraag hosting om php-gd in te schakelen.';
+                $validator->errors()->add('profile_one_image', $message);
+
+                return;
+            }
+
             if ($this->hasFile('profile_one_image') && ! $this->filled('profile_one_name')) {
                 $validator->errors()->add('profile_one_name', 'Vul een naam in bij de eerste profielfoto.');
             }

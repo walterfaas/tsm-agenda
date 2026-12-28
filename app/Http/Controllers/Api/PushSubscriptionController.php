@@ -13,9 +13,11 @@ class PushSubscriptionController extends Controller
 {
     public function config(): JsonResponse
     {
+        $publicKey = config('webpush.vapid.public_key');
+
         return response()->json([
-            'enabled' => filled(config('webpush.vapid.public_key')),
-            'public_key' => config('webpush.vapid.public_key'),
+            'enabled' => filled($publicKey) && filled(config('webpush.vapid.private_key')),
+            'public_key' => filled($publicKey) ? $publicKey : null,
         ]);
     }
 

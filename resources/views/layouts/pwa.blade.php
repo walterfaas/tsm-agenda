@@ -12,8 +12,8 @@
     @include('partials.favicon')
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <title>@yield('title', $settings->event_name ?? 'TSM Agenda')</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
     @stack('styles')
     <style>
         :root {
@@ -333,11 +333,14 @@
 
     @include('partials.pwa-install-modal')
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
     @stack('scripts')
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(() => {});
+            const swUrl = '{{ asset('sw.js') }}?v=6';
+            navigator.serviceWorker.register(swUrl).then((registration) => {
+                registration.update();
+            }).catch(() => {});
         }
 
         (function () {

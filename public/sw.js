@@ -1,17 +1,17 @@
-const CACHE_NAME = 'tsm-agenda-v3';
-const PRECACHE = ['/', '/site.webmanifest'];
+const CACHE_NAME = 'tsm-agenda-v6';
+
+/**
+ * Alleen push-meldingen; geen fetch-handler meer.
+ * iOS PWA + navigate/CSS-caching veroorzaakte verouderde of “ontbrekende” styling.
+ */
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
-    );
+    event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((keys) =>
-            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-        ).then(() => self.clients.claim())
+        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).then(() => self.clients.claim())
     );
 });
 
@@ -51,32 +51,4 @@ self.addEventListener('notificationclick', (event) => {
             }
         })
     );
-});
-
-self.addEventListener('fetch', (event) => {
-    const { request } = event;
-    const url = new URL(request.url);
-
-    if (request.method !== 'GET') {
-        return;
-    }
-
-    if (url.pathname.startsWith('/api/')) {
-        event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-                    return response;
-                })
-                .catch(() => caches.match(request))
-        );
-        return;
-    }
-
-    if (request.mode === 'navigate') {
-        event.respondWith(
-            fetch(request).catch(() => caches.match('/'))
-        );
-    }
 });

@@ -51,7 +51,7 @@ Verbinding: zoals ingesteld bij serverbeheer (vaak SFTP, map **`/agenda`**).
 | `bootstrap/` (niet `bootstrap/cache/*.php`) |
 | `config/` |
 | `database/migrations/`, `database/seeders/`, `database/factories/`, `database/.gitignore` |
-| `public/` **inclusief** `public/build/` |
+| `public/` **inclusief** `public/build/` en `public/vendor/` (Bootstrap voor PWA) |
 | `resources/` |
 | `routes/` |
 | `vendor/` |

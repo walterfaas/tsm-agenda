@@ -3,7 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "vendor:pwa": "mkdir -p public/vendor/bootstrap public/vendor/bootstrap-icons/fonts && cp node_modules/bootstrap/dist/css/bootstrap.min.css public/vendor/bootstrap/ && cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js public/vendor/bootstrap/ && cp node_modules/bootstrap-icons/font/bootstrap-icons.min.css public/vendor/bootstrap-icons/ && cp node_modules/bootstrap-icons/font/fonts/* public/vendor/bootstrap-icons/fonts/",
+        "build": "npm run vendor:pwa && vite build",
         "dev": "vite"
     },
     "devDependencies": {
@@ -11,6 +12,8 @@
         "@tailwindcss/vite": "^4.0.0",
         "alpinejs": "^3.4.2",
         "autoprefixer": "^10.4.2",
+        "bootstrap": "^5.3.3",
+        "bootstrap-icons": "^1.11.3",
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
         "postcss": "^8.4.31",
