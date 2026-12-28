@@ -1,61 +1,35 @@
 # TSM Agenda (TripleStepMadness)
 
-PWA-dagprogramma met Laravel 13, MySQL (`tsm_agenda`), Bootstrap (publiek) en Laravel Breeze (admin-login).
+PWA-dagprogramma met Laravel 13, SQLite (productie) of MySQL (lokaal), Bootstrap (publiek) en Laravel Breeze (admin-login).
 
 ## Lokaal starten
 
 ```bash
 cp .env.example .env
 php artisan key:generate
-
-# SQLite voor lokaal testen (in .env):
-# DB_CONNECTION=sqlite
+touch database/database.sqlite   # bij DB_CONNECTION=sqlite
 
 composer install
 npm install && npm run build
 php artisan migrate:fresh --seed
+php artisan tsm:create-admin --email=admin@triplestepmadness.test --name="TSM Admin" --password=password
 ```
 
-Met **Laravel Herd** is `php artisan serve` niet nodig (bijv. `https://tsm-app.test/`).
+Met **Laravel Herd**: bijv. `https://tsm-app.test/`
 
 - **Agenda (PWA):** `/`
-- **Admin:** `/login`  
-  - E-mail: `admin@triplestepmadness.test`  
-  - Wachtwoord: `password` (standaard factory)
+- **Admin:** `/login` (account via `tsm:create-admin`)
 
-## Shared hosting (productie)
+## Productie (VPS / SFTP)
 
-1. Document root op `public/` zetten.
-2. `.env` met MySQL:
+- **URL:** https://agenda.triplestepmadness.nl
+- **Live deploy (checklist):** [docs/LIVE-DEPLOY.md](docs/LIVE-DEPLOY.md) ← start hier bij updates
+- Transmit: [deploy/TRANSMIT.md](deploy/TRANSMIT.md)
+- Uitgebreid: [docs/DEPLOY-SFTP.md](docs/DEPLOY-SFTP.md)
+- Terugmelding server: [docs/TERUGMELDEN.md](docs/TERUGMELDEN.md)
+- Hosting-info: [docs/HOSTING.md](docs/HOSTING.md)
 
-   ```env
-   DB_CONNECTION=mysql
-   DB_DATABASE=tsm_agenda
-   DB_HOST=...
-   DB_USERNAME=...
-   DB_PASSWORD=...
-   APP_URL=https://jouw-domein.nl
-   ```
-
-3. `php artisan migrate --force` en eventueel `php artisan db:seed --force`.
-4. `php artisan storage:link`
-5. **CRON** (elke minuut) — kies één optie:
-
-   **SSH / shell (aanbevolen):**
-
-   ```cron
-   * * * * * cd /pad/naar/app && php artisan schedule:run >> /dev/null 2>&1
-   ```
-
-   **Alleen HTTP (shared hosting):** zet `CRON_TOKEN` in `.env` en roep elke minuut aan:
-
-   ```text
-   https://jouw-domein.nl/cron/schedule?token=JOUW_CRON_TOKEN
-   ```
-
-   Dat voert `schedule:run` uit (o.a. `notifications:send-due` voor geplande push).
-
-6. HTTPS inschakelen (vereist voor PWA en push).
+Server draait **cron** elke minuut: `php artisan schedule:run` (geplande push + dagelijkse opschoning).
 
 ## Functies
 
@@ -65,37 +39,30 @@ Met **Laravel Herd** is `php artisan serve` niet nodig (bijv. `https://tsm-app.t
 - Live klok en “nu bezig” op de huidige dag
 - Lesgroep kiezen + filter; device-registratie
 - **Web Push** — meldingen inschakelen via menu
-- PWA manifest, service worker, installatiebanner
+- PWA manifest, service worker, installatie-hulp in menu
 
 **Admin**
 
 - Dashboard + bezoekersoverzicht
 - **Dagen** — CRUD + programma-editor (tijdsloten & lessen)
-- **Lesgroepen** — CRUD
-- **Meldingen** — push direct of gepland (goedemorgen)
+- **Lesgroepen**, docenten, locaties — CRUD
+- **Meldingen** — push direct of gepland
 - **Instellingen** — app actief/inactief, eventnaam, tijdzone
 
-## Admin-routes
+## Artisan (TSM)
 
-| Route | Beschrijving |
-|-------|--------------|
-| `/admin` | Dashboard |
-| `/admin/days` | Evenementdagen |
-| `/admin/days/{id}/schedule` | Tijdsloten en lessen per dag |
-| `/admin/lesson-groups` | Lesgroepen |
-| `/admin/notifications` | Push-campagnes |
-| `/admin/settings` | App aan/uit, eventnaam, tijdzone |
+| Commando | Doel |
+|----------|------|
+| `php artisan tsm:create-admin --email=... --name=...` | Eerste admin (optioneel `--password`) |
+| `php artisan tsm:vapid` | VAPID-sleutels voor Web Push |
+| `php artisan tsm:prune-old-data` | Oude sessies en campagnes opruimen |
 
-Publieke registratie is uitgeschakeld; maak extra admins via `php artisan tinker` of een seeder.
-
-### Push configureren
+## Push configureren
 
 ```bash
-php artisan tsm:vapid   # sleutels naar .env kopiëren
+php artisan tsm:vapid
 php artisan migrate
 ```
-
-Op de server: CRON `* * * * * php artisan schedule:run` (stuurt geplande campagnes).
 
 ## API (samenvatting)
 
@@ -105,7 +72,7 @@ Op de server: CRON `* * * * * php artisan schedule:run` (stuurt geplande campagn
 - `POST /api/devices` — `{ "uuid": "..." }`
 - `PUT /api/devices/{uuid}/group` — `{ "lesson_group_id": 1 }`
 - `GET /api/push/config`
-- `POST /api/push/subscribe` — apparaat + push keys
+- `POST /api/push/subscribe`
 - `DELETE /api/push/subscribe`
 
 Alle API-endpoints respecteren **app actief** (503 wanneer inactief).

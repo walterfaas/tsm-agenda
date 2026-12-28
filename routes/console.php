@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('notifications:send-due')->everyMinute();
+Schedule::command('tsm:prune-old-data')->dailyAt('03:15');

@@ -1,0 +1,29 @@
+# WinSCP / FileZilla uitsluitingen (relatief aan projectroot)
+# Zie docs/DEPLOY-SFTP.md
+
+.env
+.git/
+.github/
+.idea/
+.vscode/
+node_modules/
+tests/
+phpunit.xml
+phpunit.xml.dist
+.env.backup
+.env.production
+database/database.sqlite
+database/*.sqlite-journal
+database/*.sqlite-wal
+database/*.sqlite-shm
+storage/
+bootstrap/cache/*.php
+*.log
+.DS_Store
+Thumbs.db
+deploy/
+docs/
+README.md
+AGENTS.md
+CLAUDE.md
+.editorconfig
